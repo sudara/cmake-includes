@@ -13,10 +13,11 @@ if (WIN32)
 endif ()
 
 # Force JUCE to work with sccache
-# instruct MSVC to discard embed info. You can also set this to Embedded instead of None (/Z7)
+# instruct MSVC to embed debug info (/Z7) instead of emitting a .pdb, which sccache can't cache
+# Release gets no debug info, because nothing uses it and it makes the cached objects a few times bigger
 # See: https://forum.juce.com/t/fr-improve-the-performance-of-building-juceaide-by-forwarding-compiler-launcher-cmake-args/61543/26
 cmake_policy(SET CMP0141 NEW)
-set(CMAKE_MSVC_DEBUG_INFORMATION_FORMAT Embedded CACHE STRING "" FORCE)
+set(CMAKE_MSVC_DEBUG_INFORMATION_FORMAT "$<$<CONFIG:Debug,RelWithDebInfo>:Embedded>" CACHE STRING "" FORCE)
 
 # Color our warnings and errors
 if ("${CMAKE_CXX_COMPILER_ID}" STREQUAL "GNU")

@@ -1,3 +1,7 @@
+## 2026-12-27
+
+* Leave debug info out of Windows Release builds, so sccache objects are smaller
+
 ## 2026-10-26
 
 * Fix fast math on macOS and Linux Release builds (JUCE's -O3 was undoing -Ofast, now -ffast-math)
