@@ -7,6 +7,9 @@
 # This will automate the patch level bumping
 option(PAMPLEJUCE_AUTO_BUMP_PATCH_LEVEL "Auto bump patch level based on commit count" OFF)
 
+# For repos with more than one product: folders (from the repo root) whose commits don't bump this product's patch level
+# set(PAMPLEJUCE_PATCH_LEVEL_IGNORED_FOLDERS other-product another-product)
+
 # Build system depends on this file, copy it into the build dir
 configure_file(VERSION VERSION COPYONLY)
 
@@ -33,8 +36,17 @@ if (PAMPLEJUCE_AUTO_BUMP_PATCH_LEVEL)
     )
     string(REGEX MATCH "^[0-9a-fA-F]+" LAST_BUMP_COMMIT "${BLAME_OUTPUT}")
 
+    set(PATCH_COUNT_FILTER "")
+    if (PAMPLEJUCE_PATCH_LEVEL_IGNORED_FOLDERS)
+        # Without --full-history, a merge can hide older commits from the count and lower the patch level
+        set(PATCH_COUNT_FILTER --full-history -- ":(top)")
+        foreach (folder IN LISTS PAMPLEJUCE_PATCH_LEVEL_IGNORED_FOLDERS)
+            list(APPEND PATCH_COUNT_FILTER ":(top,exclude)${folder}")
+        endforeach ()
+    endif ()
+
     execute_process(
-        COMMAND git rev-list HEAD "^${LAST_BUMP_COMMIT}" --count
+        COMMAND git rev-list HEAD "^${LAST_BUMP_COMMIT}" --count ${PATCH_COUNT_FILTER}
         OUTPUT_VARIABLE PATCH_COUNT
         OUTPUT_STRIP_TRAILING_WHITESPACE
     )
