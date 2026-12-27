@@ -1,3 +1,7 @@
+## 2026-12-27
+
+* Leave debug info out of Windows Release builds, so sccache objects are smaller
+
 ## 2026-10-10
 
 * Add PamplejuceIOS.cmake helpers for JUCE host-tool builds, iOS plugin options, AUv3 bundle IDs, archive symbols, and Swift libraries.
